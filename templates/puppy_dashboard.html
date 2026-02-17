@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OG Puppy Finder</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --surface: #ffffff;
+            --surface-dim: #f8fafc;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--surface-dim);
+            min-height: 100vh;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* === HERO HEADER === */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+            padding: 3rem 2rem 4rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(255,255,255,0.03) 0%, transparent 40%);
+            pointer-events: none;
+        }
+
+        .hero-content { position: relative; z-index: 1; }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.03em;
+        }
+
+        .logo-text span {
+            color: var(--accent-light);
+        }
+
+        .hero-subtitle {
+            color: rgba(255,255,255,0.7);
+            font-size: 1.05rem;
+            font-weight: 400;
+            margin-bottom: 2rem;
+            letter-spacing: 0.01em;
+        }
+
+        /* === SEARCH === */
+        .search-container {
+            max-width: 640px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.25rem 1rem 3.25rem;
+            font-size: 1rem;
+            font-family: inherit;
+            border: none;
+            border-radius: 14px;
+            outline: none;
+            background: white;
+            color: var(--text);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+            transition: box-shadow 0.2s ease;
+        }
+
+        .search-input::placeholder { color: #94a3b8; }
+
+        .search-input:focus {
+            box-shadow: 0 4px 24px rgba(0,0,0,0.15), 0 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        /* === FILTERS === */
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            font-family: inherit;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.85);
+            padding: 0.5rem 1.25rem;
+            border-radius: 100px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .filter-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .filter-btn.active {
+            background: white;
+            color: var(--primary);
+            border-color: white;
+            font-weight: 600;
+        }
+
+        /* === MAIN CONTENT === */
+        .container {
+            max-width: 1200px;
+            margin: -2rem auto 0;
+            padding: 0 1.5rem 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* === STATS === */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover { transform: translateY(-2px); }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-number {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.03em;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.25rem;
+        }
+
+        /* === SECTION HEADER === */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        .result-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            background: var(--surface-dim);
+            padding: 0.35rem 0.85rem;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+        }
+
+        /* === PUPPY GRID === */
+        .puppies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .puppy-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: all 0.25s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .puppy-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            background: var(--surface-dim);
+        }
+
+        .card-image-placeholder {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--surface-dim), #e2e8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 1.25rem 0;
+        }
+
+        .breed-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 0.35rem 0.85rem;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .price-tag {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .price-tag.contact {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .card-body { padding: 1rem 1.25rem 1.25rem; }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .card-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .card-footer {
+            padding: 0.85rem 1.25rem;
+            border-top: 1px solid var(--border);
+            background: var(--surface-dim);
+        }
+
+        .view-link {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: gap 0.2s ease;
+        }
+
+        .puppy-card:hover .view-link { gap: 0.6rem; }
+
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .no-results-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        .no-results-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* === FOOTER === */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .hero { padding: 2rem 1.5rem 3rem; }
+            .logo-text { font-size: 1.5rem; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .puppies-grid { grid-template-columns: 1fr; }
+            .filters { gap: 0.4rem; }
+            .filter-btn { font-size: 0.8rem; padding: 0.4rem 1rem; }
+        }
+
+        /* === ANIMATIONS === */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-card { animation: fadeInUp 0.5s ease backwards; }
+        .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .stat-card:nth-child(2) { animation-delay: 0.1s; }
+        .stat-card:nth-child(3) { animation-delay: 0.15s; }
+        .stat-card:nth-child(4) { animation-delay: 0.2s; }
+
+        .puppy-card { animation: fadeInUp 0.4s ease backwards; }
+    </style>
+</head>
+<body>
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-content">
+            <div class="logo">
+                <div class="logo-icon">🐾</div>
+                <div class="logo-text"><span>OG</span> Puppy Finder</div>
+            </div>
+            <p class="hero-subtitle">Real listings from Kijiji Ontario — find your perfect companion</p>
+
+            <div class="search-container">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" class="search-input" id="searchInput"
+                       placeholder="Search breed, location, or keyword...">
+            </div>
+
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterPuppies('all', this)">All</button>
+                <button class="filter-btn" onclick="filterPuppies('Golden Retriever', this)">Golden Retriever</button>
+                <button class="filter-btn" onclick="filterPuppies('Labrador', this)">Labrador</button>
+                <button class="filter-btn" onclick="filterPuppies('French Bulldog', this)">French Bulldog</button>
+                <button class="filter-btn" onclick="filterPuppies('Poodle', this)">Poodle</button>
+                <button class="filter-btn" onclick="filterPuppies('German Shepherd', this)">German Shepherd</button>
+                <button class="filter-btn" onclick="filterPuppies('Husky', this)">Husky</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="container">
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon">🐶</div>
+                <div class="stat-number">{{ stats.total }}</div>
+                <div class="stat-label">Listings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🦴</div>
+                <div class="stat-number">{{ stats.breeds }}</div>
+                <div class="stat-label">Breeds</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📍</div>
+                <div class="stat-number">{{ stats.locations }}</div>
+                <div class="stat-label">Locations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-number">{{ "${:,}".format(stats.avg_price) if stats.avg_price > 0 else "N/A" }}</div>
+                <div class="stat-label">Avg Price</div>
+            </div>
+        </div>
+
+        <!-- LISTINGS -->
+        <div class="section-header">
+            <div class="section-title">Available Puppies</div>
+            <div class="result-count" id="resultCount">{{ puppies|length }} listings</div>
+        </div>
+
+        <div class="puppies-grid" id="puppiesGrid">
+            {% for puppy in puppies %}
+            <a class="puppy-card"
+               data-breed="{{ puppy.breed }}"
+               data-location="{{ puppy.location }}"
+               data-price="{{ puppy.price }}"
+               {% if puppy.contact_info and puppy.contact_info.startswith('http') %}
+               href="{{ puppy.contact_info }}" target="_blank" rel="noopener"
+               {% endif %}>
+                {% if puppy.image_url %}
+                <img class="card-image" src="{{ puppy.image_url }}" alt="{{ puppy.breed }}" loading="lazy">
+                {% else %}
+                <div class="card-image-placeholder">🐶</div>
+                {% endif %}
+                <div class="card-top">
+                    <span class="breed-badge">🐕 {{ puppy.breed }}</span>
+                    {% if puppy.price and '$' in puppy.price %}
+                    <span class="price-tag">{{ puppy.price }}</span>
+                    {% else %}
+                    <span class="price-tag contact">{{ puppy.price }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="card-title">{{ puppy.title }}</div>
+                    <div class="card-meta">
+                        <span class="card-meta-item">📍 {{ puppy.location }}</span>
+                        <span class="card-meta-item">🏪 {{ puppy.source_site }}</span>
+                    </div>
+                    {% if puppy.ad_posted_date or puppy.puppy_dob %}
+                    <div class="card-meta" style="margin-top: 0.4rem;">
+                        {% if puppy.ad_posted_date %}
+                        <span class="card-meta-item">🗓️ Posted: {{ puppy.ad_posted_date }}</span>
+                        {% endif %}
+                        {% if puppy.puppy_dob %}
+                        <span class="card-meta-item">🎂 {{ puppy.puppy_dob }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <span class="view-link">View listing &#8594;</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <div class="no-results-icon">🔍</div>
+            <div class="no-results-text">No puppies match your search. Try a different filter!</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        OG Puppy Finder &middot; Data sourced from Kijiji Ontario &middot; For personal use only
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const grid = document.getElementById('puppiesGrid');
+        const noResults = document.getElementById('noResults');
+        const resultCount = document.getElementById('resultCount');
+
+        searchInput.addEventListener('input', function(e) {
+            filterBySearch(e.target.value.toLowerCase());
+        });
+
+        function filterBySearch(term) {
+            const cards = grid.querySelectorAll('.puppy-card');
+            let count = 0;
+            cards.forEach((card, i) => {
+                const match = card.textContent.toLowerCase().includes(term);
+                card.style.display = match ? '' : 'none';
+                if (match) {
+                    card.style.animationDelay = (count * 0.03) + 's';
+                    count++;
+                }
+            });
+            noResults.style.display = count === 0 ? '' : 'none';
+            resultCount.textContent = count + ' listing' + (count !== 1 ? 's' : '');
+        }
+
+        function filterPuppies(filter, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const cards = grid.querySelectorAll('.puppy-card');
+            let count = 0;
+
+            cards.forEach(card => {
+                let show = false;
+                if (filter === 'all') {
+                    show = true;
+                } else {
+                    show = card.dataset.breed.toLowerCase().includes(filter.toLowerCase());
+                }
+                card.style.display = show ? '' : 'none';
+                if (show) count++;
+            });
+
+            noResults.style.display = count === 0 ? '' : 'none';
+            resultCount.textContent = count + ' listing' + (count !== 1 ? 's' : '');
+            searchInput.value = '';
+        }
+    </script>
+</body>
+</html>
